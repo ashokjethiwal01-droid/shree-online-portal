@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHREE ONLINE WORK – KSHIPRA</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --primary: #0a3d62; --accent: #d35400; --success: #27ae60; --bg: #f1f2f6; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 15px; color: #2c3e50; }
+        
+        .header { text-align: center; background: linear-gradient(135deg, #0a3d62, #1e3799); color: white; padding: 25px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .header h1 { margin: 0; font-size: 2.2rem; }
+        .phone-badge { background: #eb4d4b; padding: 5px 20px; border-radius: 50px; font-weight: bold; display: inline-block; margin-top: 10px; }
+
+        .wrapper { display: flex; flex-wrap: wrap; gap: 20px; max-width: 1350px; margin: 0 auto; }
+        .main-content { flex: 3; display: flex; flex-direction: column; gap: 20px; }
+        .sidebar { flex: 1; min-width: 320px; }
+
+        /* Entry Form Section */
+        .section-box { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .entry-section { border-left: 10px solid var(--accent); }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        input, select { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; width: 100%; box-sizing: border-box; }
+        
+        .btn { border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; text-align: center; color: white; text-decoration: none; }
+        .btn-save { background: var(--success); width: 100%; margin-top: 10px; }
+        .btn-dl { background: #e67e22; padding: 5px 10px; font-size: 12px; }
+
+        /* Services Grid */
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
+        .card { background: white; border-radius: 12px; padding: 15px; border-top: 5px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); }
+        .card h3 { color: var(--accent); margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { margin: 8px 0; border-bottom: 1px dotted #eee; font-size: 14px; }
+        a { text-decoration: none; color: #2c3e50; display: block; }
+        a:hover { color: var(--primary); font-weight: bold; }
+
+        /* Table Section */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { border: 1px solid #eee; padding: 10px; text-align: left; }
+        th { background: #f8f9fa; color: var(--primary); }
+
+        /* Sidebar QR */
+        .qr-card { background: white; padding: 25px; border-radius: 15px; text-align: center; border: 2px solid var(--primary); position: sticky; top: 15px; }
+        .btn-wa { background: #25d366; display: block; margin-top: 10px; }
+        .btn-print { background: #34495e; display: block; margin-top: 10px; }
+
+        /* Receipt Hidden Template */
+        #receipt-template { position: absolute; left: -9999px; width: 400px; padding: 25px; background: white; border: 3px solid var(--primary); text-align: center; }
+
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>SHREE ONLINE WORK – KSHIPRA</h1>
+        <div class="phone-badge">📞 9752712951</div>
+    </div>
+
+    <div class="wrapper">
+        <div class="main-content">
+            
+            <div class="section-box entry-section no-print">
+                <h2 style="margin-top:0; font-size:1.3rem;">📝 ग्राहक रसीद एंट्री</h2>
+                <div class="form-grid">
+                    <input type="text" id="custName" placeholder="नाम">
+                    <input type="number" id="custMobile" placeholder="मोबाइल">
+                    <select id="payMethod"><option value="Cash">Cash</option><option value="Online">Online</option></select>
+                    <input type="number" id="payAmount" placeholder="फीस ₹">
+                    <input type="text" id="custWork" placeholder="काम का नाम">
+                </div>
+                <button class="btn btn-save" onclick="saveData()">💾 डेटा सेव करें</button>
+            </div>
+
+            <div class="section-box">
+                <h3 style="margin:0;">📊 आज का रजिस्टर</h3>
+                <table id="customerTable">
+                    <thead>
+                        <tr><th>नाम</th><th>काम</th><th>राशि</th><th class="no-print">व्हाट्सएप रसीद</th></tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+                <button class="btn no-print" style="background:#e74c3c; margin-top:10px; font-size:12px;" onclick="clearData()">🗑️ रिकॉर्ड साफ करें</button>
+            </div>
+
+            <div class="services-grid">
+                <div class="card">
+                    <h3>📑 मुख्य प्रमाण पत्र</h3>
+                    <ul>
+                        <li><a href="https://samagra.gov.in/">समग्र ID प्रिंट/सुधार</a></li>
+                        <li><a href="https://mpedistrict.gov.in/">आय/जाति/निवास पत्र</a></li>
+                        <li><a href="https://www.pehchan.mp.gov.in/">जन्म/मृत्यु/विवाह पंजीयन</a></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🏫 शिक्षा सेवाएँ</h3>
+                    <ul>
+                        <li><a href="https://mpbse.mponline.gov.in/">10th-12th बोर्ड फॉर्म</a></li>
+                        <li><a href="https://scholarshipportal.mp.nic.in/">छात्रवृत्ति आवेदन</a></li>
+                        <li><a href="https://epravesh.mponline.gov.in/">कॉलेज एडमिशन (E-Pravesh)</a></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🪪 पहचान पत्र</h3>
+                    <ul>
+                        <li><a href="https://myaadhaar.uidai.gov.in/">आधार कार्ड अपडेट/प्रिंट</a></li>
+                        <li><a href="https://voters.eci.gov.in/">नया वोटर ID/सुधार</a></li>
+                        <li><a href="https://www.pan.utiitsl.com/">नया पैन कार्ड आवेदन</a></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🚜 किसान सेवाएँ</h3>
+                    <ul>
+                        <li><a href="https://pmkisan.gov.in/">PM किसान e-KYC</a></li>
+                        <li><a href="https://mpbhulekh.gov.in/">खसरा/नक्शा/बी-1</a></li>
+                        <li><a href="https://saathi.mp.gov.in/">फसल उपार्जन पंजीयन</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar no-print">
+            <div class="qr-card">
+                <h3>💳 Payment QR</h3>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=9752712951@upi&pn=SHREE%20ONLINE%20WORK">
+                <p style="font-weight:bold; margin-top:10px;">9752712951@upi</p>
+                <a href="https://wa.me/919752712951" class="btn btn-wa" target="_blank">💬 व्हाट्सएप करें</a>
+                <button class="btn btn-print" onclick="window.print()">🖨️ रिपोर्ट प्रिंट करें</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="receipt-template">
+        <h2 style="color:#0a3d62; margin-bottom:5px;">SHREE ONLINE WORK</h2>
+        <p>Kshipra (MP) | 📞 9752712951</p>
+        <hr>
+        <div style="text-align: left; padding:10px;">
+            <p><strong>ग्राहक:</strong> <span id="r-name"></span></p>
+            <p><strong>कार्य:</strong> <span id="r-work"></span></p>
+            <p><strong>तारीख:</strong> <span id="r-date"></span></p>
+            <h3 style="color:green; text-align:center;">कुल राशि प्राप्त: ₹<span id="r-amount"></span></h3>
+        </div>
+        <p style="font-size:12px; margin-top:20px;">डिजिटल रसीद - धन्यवाद!</p>
+    </div>
+
+    <script>
+        window.onload = displayData;
+
+        function saveData() {
+            const name = document.getElementById('custName').value;
+            const mobile = document.getElementById('custMobile').value;
+            const method = document.getElementById('payMethod').value;
+            const amount = document.getElementById('payAmount').value;
+            const work = document.getElementById('custWork').value;
+
+            if (name === "" || amount === "") return alert("नाम और राशि भरें!");
+
+            const entry = { name, mobile, method, amount, work, date: new Date().toLocaleDateString('hi-IN') };
+            let data = localStorage.getItem('shree_final_db') ? JSON.parse(localStorage.getItem('shree_final_db')) : [];
+            data.push(entry);
+            localStorage.setItem('shree_final_db', JSON.stringify(data));
+            
+            document.getElementById('custName').value = ""; document.getElementById('payAmount').value = "";
+            displayData();
+        }
+
+        function displayData() {
+            let data = localStorage.getItem('shree_final_db') ? JSON.parse(localStorage.getItem('shree_final_db')) : [];
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = "";
+            data.forEach((item, index) => {
+                tbody.innerHTML += `<tr>
+                    <td>${item.name}</td>
+                    <td>${item.work}</td>
+                    <td>₹${item.amount}</td>
+                    <td class="no-print"><button class="btn btn-dl" onclick="downloadReceipt(${index})">📥 रसीद</button></td>
+                </tr>`;
+            });
+        }
+
+        function downloadReceipt(index) {
+            let data = JSON.parse(localStorage.getItem('shree_final_db'));
+            const item = data[index];
+            document.getElementById('r-name').innerText = item.name;
+            document.getElementById('r-work').innerText = item.work;
+            document.getElementById('r-amount').innerText = item.amount;
+            document.getElementById('r-date').innerText = item.date;
+
+            html2canvas(document.getElementById('receipt-template')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Reciept_${item.name}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        function clearData() { if(confirm("सारा डेटा डिलीट करें?")) { localStorage.removeItem('shree_final_db'); displayData(); } }
+    </script>
+</body>
+</html>
